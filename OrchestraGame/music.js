@@ -38,6 +38,12 @@ const Music = (() => {
   for (let b=tut;b<fin;b+=4) partCym.push({b,d:1,n:0});
   partCym.push({b:fin,d:1,n:0},{b:fin+2,d:1,n:0},{b:fin+4,d:2,n:0});
 
+  // 追打时的音乐：奥芬巴赫《地狱中的奥菲欧》里的康康舞曲（公有领域）
+  const chase=[]; { const m0=[[1,2],[2,.5],[4,.5],[3,.5],[2,.5],[5,1],[5,1],[5,.5],[6,.5],[3,.5],[4,.5],[2,1],[2,1],[2,.5],[4,.5],[3,.5],[2,.5],[1,.5],[8,.5],[7,.5],[6,.5],[5,.5],[4,.5],[3,.5],[2,.5]], g=d=>d===8?74:midi(d);
+    for(let k=0;k<2;k++){ let b=k*16; for(const [d,l] of m0){ chase.push({b,d:l*.8,m:g(d)+12,v:'vn',vol:.46}); chase.push(k?{b,d:l*.8,m:g(d),v:'hn',vol:.42}:{b,d:l*.8,m:g(d)+12,v:'fl',vol:.36}); b+=l; }
+      [...'IVIIVVIV'].forEach((c,i)=>{ const h=CH[c]; for(let j=0;j<2;j++){ const q=k*16+i*2+j; chase.push({b:q,d:.4,m:h[0]-12+(j&&c==='I'?7:0),v:'vc',vol:.6},{b:q,d:.5,m:h[0]-12,v:'timp',vol:j?.35:.7}); for(const x of h.slice(1)) chase.push({b:q+.5,d:.3,m:x,v:'vn',vol:.26}); } }); }
+    chase.sort((x,y)=>x.b-y.b); }
+
   let ac, out, rev, bus = {}, nz, orch;
   const f = m => 440*2**((m-69)/12);
   function init(){
@@ -90,11 +96,17 @@ const Music = (() => {
     gasp(){ burst(ac.currentTime,.5,1500,'bandpass',.35,null,.9); },
     pop(){ const t=ac.currentTime,g=ac.createGain(); g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+.25); const o=osc('sine',300,t,t+.3); o.frequency.exponentialRampToValueAtTime(1100,t+.2); o.connect(g); g.connect(out); },
     drum(){ drum(ac.currentTime,1.1,out); },
+    whoosh(){ const t=ac.currentTime, s=ac.createBufferSource(), x=lp(500,'bandpass',1.4), g=env(t,.05,.16,.06,.32); s.buffer=nz; s.loop=true; x.frequency.setValueAtTime(500,t); x.frequency.exponentialRampToValueAtTime(2400,t+.13); s.connect(x); x.connect(g); g.connect(out); s.start(t,Math.random()); s.stop(t+.3); },
+    bonk(){ const t=ac.currentTime, fr=230+Math.random()*120; for(const [k,v] of [[1,.42],[2.76,.16]]){ const g=ac.createGain(); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+.28); const o=osc('sine',fr*k*1.5,t,t+.3); o.frequency.exponentialRampToValueAtTime(fr*k,t+.05); o.connect(g); g.connect(out); g.connect(rev); } burst(t,.05,900,'bandpass',.5,out,1.2); },
+    ouch(){ const t=ac.currentTime; const g=ac.createGain(); g.gain.setValueAtTime(.4,t); g.gain.exponentialRampToValueAtTime(.001,t+.3); const o=osc('sine',150,t,t+.32); o.frequency.exponentialRampToValueAtTime(60,t+.2); o.connect(g); g.connect(out); burst(t,.08,500,'lowpass',.6,out); },
+    yelp(){ const t=ac.currentTime+Math.random()*.1, b=300+Math.random()*320, d=.28+Math.random()*.3, o=osc('sawtooth',b,t,t+d+.1), x=lp(1100,'bandpass',3), y=lp(2600,'bandpass',5), g=env(t,.03,d,.08,.10); o.frequency.linearRampToValueAtTime(b*1.7,t+d*.35); o.frequency.linearRampToValueAtTime(b*1.1,t+d); o.connect(x); o.connect(y); x.connect(g); y.connect(g); g.connect(out); g.connect(rev); },
+    fall(){ const t=ac.currentTime, g=env(t,.02,.55,.1,.14), o=osc('triangle',900,t,t+.7); o.frequency.exponentialRampToValueAtTime(140,t+.55); o.connect(g); g.connect(out); drum(t+.58,.9,out,58); },
+    win(){ const t=ac.currentTime; [62,66,69,74,69,74].forEach((n,i)=>{ const s=t+[0,.13,.26,.39,.62,.75][i],d=i===5?.8:.12,g=env(s,.02,d,.05,.13),x=lp(2200),o=osc('sawtooth',f(n),s,s+d+.2); o.connect(x); x.connect(g); g.connect(out); g.connect(rev); }); },
     clap(){ const t=ac.currentTime; for (let i=0;i<230;i++) burst(t+Math.random()*4.5,.03,900+Math.random()*1500,'bandpass',.16*Math.random()+.05,out,1.5); },
     boo(){ const t=ac.currentTime; for (let i=0;i<9;i++) { const s=t+Math.random()*.8,d=1.6+Math.random(),fr=100+Math.random()*90,g=env(s,.2,d,.3,.05),x=lp(420,'lowpass',3),o=osc('sawtooth',fr,s,s+d+.4); o.frequency.linearRampToValueAtTime(fr*.8,s+d); o.connect(x); x.connect(g); g.connect(out); g.connect(rev); } }
   };
   const safe = Object.fromEntries(Object.entries(fx).map(([k,v])=>[k,()=>{ if(ac) v(); }]));
-  return { notes, sections, total:at, partMel, partCym, midi, init, play, on, off, wobble, fx:safe,
+  return { notes, chase, sections, total:at, partMel, partCym, midi, init, play, on, off, wobble, fx:safe,
     now:()=>ac?ac.currentTime:0,
     mix(k,v){ if(ac) bus[k].gain.setTargetAtTime(v,ac.currentTime,.12); },
     hush(on){ if(ac) orch.gain.setTargetAtTime(on?0:1,ac.currentTime,on?.06:.01); } };

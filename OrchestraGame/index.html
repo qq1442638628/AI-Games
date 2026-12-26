@@ -5,7 +5,7 @@
 <meta name="claude:search" content="第一人称 3D 搞笑小游戏：你是交响乐团里的一名乐手，跟着简谱演奏《欢乐颂》，也可以故意吹错、撞翻谱架、抢指挥棒、拿着乐器到处走，指挥和全团会转头瞪你。A first-person comedy sandbox and rhythm game set in a concert hall, like an orchestra prank simulator.">
 <meta property="og:title" content="别在音乐厅捣乱"><meta property="og:description" content="你是乐团里的一名乐手。吹错一个音，全场都会回头瞪你。">
 <style>
-@font-face{font-family:"ZCOOL QingKe HuangYou";src:url(title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"ZCOOL QingKe HuangYou";src:url(title.woff2?v=2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--red:#a3182b;--gold:#f2c14e;--paper:#fff6df;--ink:#2a0d10}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#1d0609;color:var(--paper);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
@@ -14,6 +14,7 @@ h1,h2,.d{font-family:"ZCOOL QingKe HuangYou","PingFang SC","Microsoft YaHei",san
 button{font:inherit;color:var(--ink);background:var(--gold);border:0;border-radius:8px;min-height:44px;padding:8px 18px;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
+#hit{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 35%,#c3121f 120%)}
 #hud{position:fixed;inset:0;pointer-events:none}
 #top{position:absolute;top:0;left:0;right:0;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--red)}
 #strip{display:block;width:100%;height:58px}
@@ -46,13 +47,15 @@ kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border
 #go{font-size:20px;flex:1 1 200px}
 #end{align-items:center}#end>div{background:var(--paper);color:var(--ink);margin:auto;box-shadow:0 0 0 3px var(--red) inset}
 #end h2{font-size:clamp(28px,5.5vw,44px);margin:6px 0}
-#end #free{background:var(--red);color:var(--paper)}
+#duel{background:#7c0f1f;color:var(--paper);flex:1 1 160px;box-shadow:0 0 0 2px var(--gold) inset}
+#end #duel2,#end #free{background:var(--red);color:var(--paper)}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px;text-align:center;font-size:14px}
 #stats b{display:block;font:400 32px/1.1 "ZCOOL QingKe HuangYou",sans-serif;color:var(--red)}
 @media(max-width:800px){#btnList{display:block}#list{top:152px}#list.shut{display:none}#info{font-size:13px}#rage i{width:64px}}
 @media(max-width:360px){#btnList{top:124px}#list{top:176px}}
 .touch #help,.touch #dot{display:none}
 .touch #touch{display:block}
+.fight #keys,.fight #tSwap,.fight #rage,.fight #list,.fight #btnList{display:none}
 #joy{position:absolute;left:18px;bottom:78px;width:116px;height:116px;border-radius:50%;background:#fff2;border:2px solid #fff6;pointer-events:auto;touch-action:none}
 #joy i{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:var(--paper)}
 #keys{position:absolute;left:8px;right:8px;bottom:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
@@ -70,26 +73,30 @@ kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border
 .touch #act{top:46%}#say{top:30%}}
 </style></head><body>
 <canvas id="view" aria-label="音乐厅第一人称画面"></canvas>
+<div id="hit"></div>
 <div id="hud" hidden>
   <div id="top"><canvas id="strip"></canvas><div id="info"><span id="part"></span><span id="rage">指挥怒气<i><b></b></i></span></div></div>
   <button id="btnList">捣乱清单</button>
   <div id="list" class="shut"><div class="d">捣乱清单</div><ul></ul></div>
   <div id="say" class="d" role="status"></div><div id="dot"></div><div id="act" hidden></div>
-  <div id="help"><kbd>1</kbd>–<kbd>7</kbd> 按简谱演奏　<kbd>空格</kbd>/左键 捣乱　<kbd>WASD</kbd> 起身走动　<kbd>Shift</kbd> 跑　<kbd>E</kbd> 互动　<kbd>Q</kbd> 换乐器　<kbd>Esc</kbd> 放开鼠标</div>
+  <div id="help"><kbd>1</kbd>–<kbd>7</kbd> 按简谱演奏　<kbd>空格</kbd>/左键 捣乱　<kbd>WASD</kbd> 起身走动　<kbd>Shift</kbd> 跑　<kbd>E</kbd> 互动/闪开　<kbd>Q</kbd> 换乐器　<kbd>Esc</kbd> 放开鼠标</div>
   <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="tSwap" class="s">换乐器</button><button id="tAct" class="s">互动</button><button id="tBlast">捣乱</button></div><div id="keys"></div></div>
 </div>
 <div id="menu" class="scrim"><div>
   <h1>别在音乐厅捣乱</h1>
-  <p>今晚演《欢乐颂》，你坐在乐团中间。可以照着简谱好好演奏，也可以乱吹、撞谱架、抢指挥棒，看全场回头瞪你。</p>
+  <p>今晚演《欢乐颂》，你坐在乐团中间。可以照着简谱好好演奏，也可以乱吹、撞谱架、抢指挥棒，看全场回头瞪你。闹大了，指挥会冲下来跟你打一架，乐手满场跑。</p>
   <div class="pick" id="pick"></div>
-  <div class="row"><button id="go" disabled>正在布置舞台…</button></div>
+  <div class="row"><button id="go" disabled>正在布置舞台…</button><button id="duel" class="alt">直接和指挥打一架</button></div>
 </div></div>
 <div id="end" class="scrim" hidden><div>
   <div>明日乐评</div><h2 id="eT"></h2><p id="eP"></p><div id="stats"></div>
-  <div class="row"><button id="again">再演一场</button><button id="free">留在台上继续闹</button></div>
+  <div class="row"><button id="again">再演一场</button><button id="duel2" class="alt">再打一架</button><button id="free">留在台上继续闹</button></div>
 </div></div>
 <script src="three.min.js"></script>
-<script src="music.js"></script>
-<script src="stage.js"></script>
-<script src="game.js"></script>
+<script src="music.js?v=2"></script>
+<script src="model.js?v=2"></script>
+<script src="anim.js?v=2"></script>
+<script src="light.js?v=2"></script>
+<script src="stage.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body></html>
