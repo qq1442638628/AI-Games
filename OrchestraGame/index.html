@@ -5,7 +5,7 @@
 <meta name="claude:search" content="第一人称 3D 搞笑小游戏：你是交响乐团里的一名乐手，跟着简谱演奏《欢乐颂》，也可以故意吹错、撞翻谱架、抢指挥棒、拿着乐器到处走，指挥和全团会转头瞪你。A first-person comedy sandbox and rhythm game set in a concert hall, like an orchestra prank simulator.">
 <meta property="og:title" content="别在音乐厅捣乱"><meta property="og:description" content="你是乐团里的一名乐手。吹错一个音，全场都会回头瞪你。">
 <style>
-@font-face{font-family:"ZCOOL QingKe HuangYou";src:url(title.woff2?v=2) format("woff2");font-display:swap}
+@font-face{font-family:"ZCOOL QingKe HuangYou";src:url(title.woff2?v=3) format("woff2");font-display:swap}
 :root{color-scheme:dark;--red:#a3182b;--gold:#f2c14e;--paper:#fff6df;--ink:#2a0d10}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#1d0609;color:var(--paper);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
@@ -49,6 +49,36 @@ kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border
 #end h2{font-size:clamp(28px,5.5vw,44px);margin:6px 0}
 #duel{background:#7c0f1f;color:var(--paper);flex:1 1 160px;box-shadow:0 0 0 2px var(--gold) inset}
 #end #duel2,#end #free{background:var(--red);color:var(--paper)}
+#baton{flex:1 1 160px}
+#songs h2{font-size:clamp(28px,6vw,42px);margin-bottom:12px}
+#slist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+#slist button,.seg button{background:#7c0f1f;color:var(--paper);padding:8px 10px;line-height:1.3;text-align:left}
+#slist small{display:block;font-size:13px}
+#slist .want{background:var(--gold);color:var(--ink)}
+.seg button{flex:1 1 130px;text-align:center}.seg button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#end #cList{background:var(--red);color:var(--paper)}
+#guide{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#cui,#speed{display:none}
+.bow #cui{visibility:hidden}
+.cond #cui{display:block;position:fixed;inset:0;pointer-events:none}
+.cond #speed{display:flex;align-items:center;gap:6px;flex:none}
+#speed i{position:relative;width:96px;height:10px;border-radius:5px;background:linear-gradient(90deg,#e3d3ae 34%,#a9b46a 34% 66%,#e3d3ae 66%)}
+#speed b{position:absolute;top:-3px;width:6px;height:16px;margin-left:-3px;border-radius:3px;background:var(--red);left:50%;transition:left .15s}
+.cond #rage,.cond #list,.cond #btnList,.cond #touch,.cond #help,.cond #dot{display:none!important}
+#cui button{pointer-events:auto;touch-action:none;padding:0 4px;min-height:48px;font-size:15px}
+#tip{position:absolute;top:148px;left:0;right:0;text-align:center;padding:0 14px;opacity:0;transition:opacity .25s}
+#tip span{display:inline-block;background:#3a0b13f0;border-radius:8px;padding:8px 16px;font-size:18px;line-height:1.4;max-width:560px}
+#ctop{position:absolute;top:96px;left:12px;right:12px;display:flex;justify-content:space-between}
+#ctop button{padding:0 14px;min-height:44px;background:#3a0b13e6;color:var(--paper)}
+#secs,#cmds{position:absolute;left:8px;right:8px;display:grid;gap:6px;max-width:640px;margin:auto}
+#secs{bottom:66px;grid-template-columns:repeat(5,minmax(0,1fr))}
+#cmds{bottom:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#secs button{background:#3a0b13e6;color:var(--paper);box-shadow:0 0 0 2px #fff6df80 inset}
+#secs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#cmds button{background:var(--red);color:var(--paper)}#cmds button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#cui button.want{animation:want .55s infinite alternate;box-shadow:0 0 0 4px var(--gold)}
+@keyframes want{to{box-shadow:0 0 0 9px #f2c14e90}}
+@media(prefers-reduced-motion:reduce){#cui button.want{animation:none}}
 #stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px;text-align:center;font-size:14px}
 #stats b{display:block;font:400 32px/1.1 "ZCOOL QingKe HuangYou",sans-serif;color:var(--red)}
 @media(max-width:800px){#btnList{display:block}#list{top:152px}#list.shut{display:none}#info{font-size:13px}#rage i{width:64px}}
@@ -65,6 +95,9 @@ kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border
 #tb #tBlast{width:96px;height:96px;border-radius:50%;background:var(--red);color:#fff;font-size:20px;border:3px solid var(--gold)}
 #tb .s{width:76px;min-height:46px}
 @media(max-height:480px){
+#secs{left:8px;right:auto;bottom:8px;width:92px;grid-template-columns:1fr;margin:0}#cmds{right:8px;left:auto;bottom:8px;width:148px;grid-template-columns:1fr 1fr;margin:0}#cui #secs button{min-height:38px}#cui #cmds button{min-height:52px}
+#ctop{top:92px;left:112px;right:8px}#ctop button{min-height:40px}#tip{top:92px;padding:0 200px}#tip span{font-size:16px;padding:6px 12px}
+#slist{grid-template-columns:repeat(4,minmax(0,1fr))}#songs h2{font-size:26px;margin-bottom:8px}
 .touch #joy{bottom:12px}
 .touch #keys{left:150px;right:208px;bottom:12px}.touch #keys button{min-height:50px}
 .touch #tb{bottom:12px;grid-template-columns:auto auto;align-items:end}.touch #tBlast{grid-column:2;grid-row:1/3}.touch #tb .s{grid-column:1}
@@ -73,30 +106,39 @@ kbd{font:inherit;font-weight:700;background:var(--paper);color:var(--ink);border
 .touch #act{top:46%}#say{top:30%}}
 </style></head><body>
 <canvas id="view" aria-label="音乐厅第一人称画面"></canvas>
+<canvas id="guide"></canvas>
 <div id="hit"></div>
 <div id="hud" hidden>
-  <div id="top"><canvas id="strip"></canvas><div id="info"><span id="part"></span><span id="rage">指挥怒气<i><b></b></i></span></div></div>
+  <div id="top"><canvas id="strip"></canvas><div id="info"><span id="part"></span><span id="speed">慢<i><b id="spd"></b></i>快</span><span id="rage">指挥怒气<i><b></b></i></span></div></div>
   <button id="btnList">捣乱清单</button>
   <div id="list" class="shut"><div class="d">捣乱清单</div><ul></ul></div>
   <div id="say" class="d" role="status"></div><div id="dot"></div><div id="act" hidden></div>
   <div id="help"><kbd>1</kbd>–<kbd>7</kbd> 按简谱演奏　<kbd>空格</kbd>/左键 捣乱　<kbd>WASD</kbd> 起身走动　<kbd>Shift</kbd> 跑　<kbd>E</kbd> 互动/闪开　<kbd>Q</kbd> 换乐器　<kbd>Esc</kbd> 放开鼠标</div>
   <div id="touch"><div id="joy"><i></i></div><div id="tb"><button id="tSwap" class="s">换乐器</button><button id="tAct" class="s">互动</button><button id="tBlast">捣乱</button></div><div id="keys"></div></div>
 </div>
+<div id="cui"><div id="tip"><span></span></div><div id="ctop"><button id="cView">换视角</button><button id="cSkip">结束</button></div><div id="secs"></div><div id="cmds"></div></div>
 <div id="menu" class="scrim"><div>
   <h1>别在音乐厅捣乱</h1>
-  <p>今晚演《欢乐颂》，你坐在乐团中间。可以照着简谱好好演奏，也可以乱吹、撞谱架、抢指挥棒，看全场回头瞪你。闹大了，指挥会冲下来跟你打一架，乐手满场跑。</p>
+  <p>今晚演《欢乐颂》，你坐在乐团中间。可以照着简谱好好演奏，也可以乱吹、撞谱架、抢指挥棒，看全场回头瞪你。闹大了，指挥会冲下来跟你打一架。也可以自己当指挥，挑首歌，全团听你的。</p>
   <div class="pick" id="pick"></div>
-  <div class="row"><button id="go" disabled>正在布置舞台…</button><button id="duel" class="alt">直接和指挥打一架</button></div>
+  <div class="row"><button id="go" disabled>正在布置舞台…</button><button id="baton" class="alt">我来当指挥</button><button id="duel" class="alt">直接和指挥打一架</button></div>
+</div></div>
+<div id="songs" class="scrim" hidden><div>
+  <h2>选一首歌来指挥</h2>
+  <div class="row seg"><button id="mGuide">跟着提示，有评分</button><button id="mFree">自由指挥，不打分</button></div>
+  <div id="slist"></div>
+  <div class="row"><button id="back">返回</button></div>
 </div></div>
 <div id="end" class="scrim" hidden><div>
   <div>明日乐评</div><h2 id="eT"></h2><p id="eP"></p><div id="stats"></div>
-  <div class="row"><button id="again">再演一场</button><button id="duel2" class="alt">再打一架</button><button id="free">留在台上继续闹</button></div>
+  <div class="row"><button id="cAgain" hidden>再指挥一次</button><button id="cList" class="alt" hidden>换一首歌</button><button id="again">再演一场</button><button id="duel2" class="alt">再打一架</button><button id="free">留在台上继续闹</button></div>
 </div></div>
 <script src="three.min.js"></script>
-<script src="music.js?v=2"></script>
-<script src="model.js?v=2"></script>
-<script src="anim.js?v=2"></script>
-<script src="light.js?v=2"></script>
-<script src="stage.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="music.js?v=3"></script>
+<script src="songs.js?v=3"></script>
+<script src="model.js?v=3"></script>
+<script src="anim.js?v=3"></script>
+<script src="light.js?v=3"></script>
+<script src="stage.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body></html>

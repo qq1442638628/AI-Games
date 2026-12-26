@@ -15,7 +15,7 @@ const Anim = (() => {
     m.up.rotation.x+=(lx-m.up.rotation.x)*k; m.up.rotation.z+=(lz-m.up.rotation.z)*k;
     // 手的目标点，相对腰部
     set(pR,-.5,-1,-.35); set(pL,.5,-1,-.35); set(R,-.27,-.10,.06); set(L,.27,-.10,.06);
-    const arms=m.hold, kind=m.kind, seated=sit>.5; let bow=false;
+    const arms=m.hold, kind=m.kind, seated=sit>.5||m.stand; let bow=false;
     if(o.R){ R.copy(o.R); L.copy(o.L); if(o.pole) { pR.copy(o.pole); pL.copy(o.pole); pL.x*=-1; } }
     else if(run&&P!=='panic'){ const a=Math.sin(sw); set(R,-.27,.12+.12*Math.max(0,a),.20+a*.24); set(L,.27,.12+.12*Math.max(0,-a),.20-a*.24); if(P==='chase') set(R,-.30,.72+.05*Math.sin(t*9),.10); }
     else if(P==='panic'){ set(R,-.30+.10*Math.sin(t*15),.90,.06+.10*Math.cos(t*13)); set(L,.30+.10*Math.sin(t*14),.90,.06+.10*Math.sin(t*12)); set(pR,-1,-.2,-.1); set(pL,1,-.2,-.1); }
